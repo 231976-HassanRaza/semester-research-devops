@@ -97,7 +97,7 @@ final class Application
 
     /**
      * @param array<string, mixed>|null $body
-     * @return array{0:int, 1:array<string, mixed>}
+     * @return array{0:string, 1:string}|null
      */
     private function credentials(?array $body): ?array
     {
