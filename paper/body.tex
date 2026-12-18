@@ -1,0 +1,63 @@
+% Shared manuscript body (used by main.tex [IEEEtran, for Overleaf] and preview.tex [local fallback]).
+\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+\section{Introduction}
+Short-range rainfall occurrence is hard to predict for semi-arid regions such as South Punjab, Pakistan, where rain days are rare (about 10\,\% of days in our data). This work builds a binary classifier that predicts whether it will rain tomorrow ($\geq 1$\,mm) in ten South Punjab cities, and---as the main engineering contribution---packages it as a reproducible, containerised, continuously tested and cloud-hosted full-stack system. The research baseline is \cite{baseline}; our approved contribution extends it to a South Punjab ERA5 dataset with a leakage-free time-ordered evaluation and an end-to-end DevOps pipeline.
+
+\section{Dataset and Research Method}
+\textbf{Data.} Daily ERA5 reanalysis \cite{hersbach2020era5} was downloaded through the Open-Meteo archive API for Multan, Bahawalpur, Rahim Yar Khan, Dera Ghazi Khan, Muzaffargarh, Khanewal, Vehari, Bahawalnagar, Layyah and Sahiwal for 2020--2025 (21{,}920 city-days; 21{,}620 usable rows after feature engineering). Thirty-six raw daily variables (temperature, humidity, pressure, cloud, wind, soil moisture, radiation) were derived from daily and hourly fields; engineered features add seasonal terms, three lag days, 3/7/14/30-day rolling rainfall, humidity means, pressure changes and days-since-rain, giving 68 model inputs (city plus 67 numeric features). The target is \texttt{rain\_next\_day} (precipitation $\geq 1$\,mm). The four ``tomorrow'' columns are never used as inputs.
+
+\textbf{Model.} A single scikit-learn \cite{pedregosa2011sklearn} pipeline (mean imputation, min--max scaling, one-hot city, Random Forest \cite{breiman2001rf}) is fitted on the training years only. Splits are chronological with no shuffling: train 2020--2022 (10{,}670 rows), validation 2023 (3{,}650) and test 2024--2025 (7{,}300). A small grid over trees and depth selected 200 trees and maximum depth 20 on the validation year.
+
+\textbf{Results.} Table~\ref{tab:metrics} reports test-set results. Accuracy (0.908) is only marginally above the always-``no rain'' baseline (0.900) because of class imbalance, so ROC-AUC (0.866) is the more informative score; recall for rain days is low (0.298) at the default 0.5 threshold. Per-city ROC-AUC ranges from 0.836 (Sahiwal) to 0.882 (Muzaffargarh). The model is a teaching prototype, not an operational forecast; ERA5 is modelled reanalysis on a $\sim$25\,km grid rather than rain-gauge data.
+
+\begin{table}[t]
+\centering
+\caption{Test-set metrics (2024--2025, 7{,}300 city-days).}\label{tab:metrics}
+\begin{tabular}{lr}
+\hline
+Metric & Value \\ \hline
+Accuracy & 0.908 \\
+Always-no-rain baseline accuracy & 0.900 \\
+Precision (rain) & 0.586 \\
+Recall (rain) & 0.298 \\
+F1 (rain) & 0.395 \\
+ROC-AUC & 0.866 \\ \hline
+\end{tabular}
+\end{table}
+
+\section{System Architecture, DevOps Pipeline \& Reproducibility}
+\subsection{Multi-technology architecture}
+The platform has three tiers on one Docker bridge network (Fig.~\ref{fig:arch}). An Angular single-page application is served by nginx, which forwards \texttt{/api/*} to a PHP 8.3 REST backend (Apache, Composer-managed, tested with PHPUnit and PHPStan). The PHP tier implements registration/login with signed tokens, a city catalogue with per-city metrics, CORS handling, SQLite persistence of users and prediction history, and orchestration: authenticated prediction requests are validated and forwarded over the Docker network to an internal Flask microservice that loads the serialised research pipeline and returns the class and rain probability.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.5cm, every node/.style={font=\scriptsize}, box/.style={draw, rounded corners, minimum width=1.9cm, minimum height=0.8cm, align=center}]
+\node[box] (fe) {Angular +\\nginx :80};
+\node[box, right=of fe] (php) {PHP API\\:80 / 8080};
+\node[box, right=of php] (ml) {Flask ML\\:5000};
+\draw[->] (fe) -- node[above]{/api} (php);
+\draw[->] (php) -- node[above]{/predict} (ml);
+\node[below=0.15cm of php, draw, dashed, rounded corners] (db) {SQLite volume};
+\draw[->] (php) -- (db);
+\end{tikzpicture}
+\caption{Service architecture inside the \texttt{rain-net} bridge network.}\label{fig:arch}
+\end{figure}
+
+\subsection{Containerisation}
+Each service has its own Dockerfile and \texttt{.dockerignore} (excluding \texttt{vendor/}, \texttt{node\_modules/}, virtual environments, caches and secrets). Images are tagged semantically (\texttt{v1.0.0}) plus \texttt{latest} \cite{merkel2014docker}. All runtime configuration (API URLs, secrets, model path, ports) is passed through an \texttt{.env} file derived from \texttt{.env.example}. A root \texttt{compose.yaml} defines the three services with health checks and ordered start-up (ML $\rightarrow$ PHP $\rightarrow$ frontend); the whole platform starts with \texttt{docker compose up -d --build}.
+
+\subsection{Decoupled and combined CI/CD}
+Three GitHub Actions workflows are used. \texttt{backend-ci.yml} (path-filtered to \texttt{backend-php/}) runs \texttt{composer install}, \texttt{php -l}, PHPStan level 6, PHPUnit and archives artefacts. \texttt{frontend-ci.yml} (path-filtered to \texttt{frontend/}) runs \texttt{npm ci}, ESLint and a TypeScript check, unit tests (Vitest) and the production build. Because the workflows are separate files with disjoint path filters, a failure in one is reported independently of the other. The third workflow, \texttt{integration-e2e.yml}, starts every container through Docker Compose and runs a curl/jq end-to-end suite: health, catalogue, CORS pre-flight, authentication, model inference through PHP, history persistence and negative cases. The deployment job declares \texttt{needs: e2e}, so deployment is blocked whenever any assertion fails.
+
+\subsection{AWS EC2 deployment}
+The stack was deployed on an Amazon EC2 \fillin{instance type, e.g.\ t3.small} instance (\fillin{Ubuntu 24.04 LTS}, region \fillin{region}) with Docker Engine and the Compose plugin. The security group allows inbound TCP 22 (SSH, restricted to the administrator IP), 80 (web UI) and 8080 (PHP API) only. The application was reachable at \fillin{http://EC2-PUBLIC-IP}. Measured deployment metrics: image build time \fillin{X\,min}, container start-up to healthy \fillin{X\,s}, median \texttt{/api/predict} latency \fillin{X\,ms}, idle memory use \fillin{X\,MB}.
+
+\subsection{Ansible configuration management}
+An inventory (\texttt{ansible/inventory.ini}) lists the three running containers using the \texttt{community.docker.docker} connection plugin. The idempotent playbook \texttt{install\_monitoring.yml} installs and verifies \texttt{htop}, \texttt{curl} and \texttt{net-tools} in all containers in one run; installation tasks execute only for packages reported missing, so a second run reports zero changes.
+
+\subsection{Reproducibility}
+The repository contains the dataset (\texttt{dataset/model\_ready.csv}) and its builder, the training script, the serialised model, all Dockerfiles, workflows, the Ansible playbook and this manuscript. Fixed random seed 42, pinned Python package versions and chronological splits make the reported metrics repeatable. The complete system is reproduced with \texttt{cp .env.example .env \&\& docker compose up -d --build}.
+
+\section{Conclusion}
+We delivered a South Punjab next-day rain classifier (ROC-AUC 0.866 on a held-out 2024--2025 test period) together with a reproducible PHP\,+\,Angular\,+\,Flask platform, three-stage CI/CD, AWS deployment and Ansible automation. Limitations are the low rain-day recall at the default threshold, the use of reanalysis rather than station data, and development-grade servers for the ML tier. Future work includes threshold tuning, station observations and a production WSGI server.

@@ -1,0 +1,40 @@
+name: Backend CI (PHP)
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths: ["backend-php/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend-php/**", ".github/workflows/backend-ci.yml"]
+  workflow_dispatch:
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_sqlite, curl, mbstring
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Syntax check (php -l)
+        run: composer lint
+      - name: Static analysis (PHPStan)
+        run: composer stan
+      - name: Unit tests (PHPUnit)
+        run: vendor/bin/phpunit --log-junit build/phpunit-junit.xml
+      - name: Archive build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-php-build
+          path: |
+            backend-php/src
+            backend-php/public
+            backend-php/composer.json
+            backend-php/build/phpunit-junit.xml

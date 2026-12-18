@@ -1,0 +1,21 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+frontend/.angular/
+backend-php/vendor/
+backend-php/storage/
+backend-php/.phpunit.cache/
+dataset/cache/
+*.log
+.DS_Store
+# LaTeX build junk (keep the compiled Journal_Manuscript.pdf)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc

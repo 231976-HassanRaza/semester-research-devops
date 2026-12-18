@@ -1,0 +1,20 @@
+% OFFICIAL TEMPLATE VERSION: IEEEtran (IEEE conference/journal). Compile this file in Overleaf.
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,xcolor,tikz,booktabs}
+\usetikzlibrary{positioning}
+\begin{document}
+\title{Reproducible Next-Day Rain Prediction for South Punjab with a PHP--Angular--Flask DevOps Pipeline}
+\author{\IEEEauthorblockN{Hassan Raza (Roll No.\ 231976)}
+\IEEEauthorblockA{Department of Creative Technologies, \fillin{University}\\
+\fillin{email}}}
+\maketitle
+\begin{abstract}
+We predict next-day rain ($\geq 1$\,mm) in ten South Punjab cities with a Random Forest trained on 2020--2025 ERA5 reanalysis (test ROC-AUC 0.866) and deliver it as a containerised PHP\,+\,Angular\,+\,Flask system with decoupled and combined GitHub Actions pipelines, AWS EC2 hosting and Ansible-managed containers.
+\end{abstract}
+\begin{IEEEkeywords}
+rainfall prediction, Random Forest, ERA5, Docker Compose, CI/CD, Ansible, AWS EC2
+\end{IEEEkeywords}
+\input{body}
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

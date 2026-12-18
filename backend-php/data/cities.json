@@ -1,0 +1,100 @@
+{
+  "model": {
+    "algorithm": "RandomForestClassifier",
+    "test_accuracy": 0.9084931506849315,
+    "test_roc_auc": 0.8656071955099406,
+    "test_f1": 0.39492753623188404
+  },
+  "cities": [
+    {
+      "id": "multan",
+      "name": "Multan",
+      "latitude": 30.1575,
+      "longitude": 71.5249,
+      "test_rows": 730,
+      "rain_day_rate": 0.0904,
+      "test_roc_auc": 0.8577
+    },
+    {
+      "id": "bahawalpur",
+      "name": "Bahawalpur",
+      "latitude": 29.3956,
+      "longitude": 71.6836,
+      "test_rows": 730,
+      "rain_day_rate": 0.0808,
+      "test_roc_auc": 0.8814
+    },
+    {
+      "id": "rahim-yar-khan",
+      "name": "Rahim Yar Khan",
+      "latitude": 28.4202,
+      "longitude": 70.2952,
+      "test_rows": 730,
+      "rain_day_rate": 0.0658,
+      "test_roc_auc": 0.8758
+    },
+    {
+      "id": "dera-ghazi-khan",
+      "name": "Dera Ghazi Khan",
+      "latitude": 30.0561,
+      "longitude": 70.6402,
+      "test_rows": 730,
+      "rain_day_rate": 0.0918,
+      "test_roc_auc": 0.8654
+    },
+    {
+      "id": "muzaffargarh",
+      "name": "Muzaffargarh",
+      "latitude": 30.0736,
+      "longitude": 71.1805,
+      "test_rows": 730,
+      "rain_day_rate": 0.0918,
+      "test_roc_auc": 0.8821
+    },
+    {
+      "id": "khanewal",
+      "name": "Khanewal",
+      "latitude": 30.3017,
+      "longitude": 71.9321,
+      "test_rows": 730,
+      "rain_day_rate": 0.1096,
+      "test_roc_auc": 0.8722
+    },
+    {
+      "id": "vehari",
+      "name": "Vehari",
+      "latitude": 30.0459,
+      "longitude": 72.3489,
+      "test_rows": 730,
+      "rain_day_rate": 0.1014,
+      "test_roc_auc": 0.8429
+    },
+    {
+      "id": "bahawalnagar",
+      "name": "Bahawalnagar",
+      "latitude": 29.9987,
+      "longitude": 73.2536,
+      "test_rows": 730,
+      "rain_day_rate": 0.1137,
+      "test_roc_auc": 0.8812
+    },
+    {
+      "id": "layyah",
+      "name": "Layyah",
+      "latitude": 30.9613,
+      "longitude": 70.9394,
+      "test_rows": 730,
+      "rain_day_rate": 0.1233,
+      "test_roc_auc": 0.8577
+    },
+    {
+      "id": "sahiwal",
+      "name": "Sahiwal",
+      "latitude": 30.6682,
+      "longitude": 73.1114,
+      "test_rows": 730,
+      "rain_day_rate": 0.1342,
+      "test_roc_auc": 0.8359
+    }
+  ]
+}

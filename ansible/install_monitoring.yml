@@ -1,0 +1,39 @@
+---
+# Idempotent: installs htop, curl and net-tools in every running application container, then verifies them.
+# All three images are Debian-based and have no Python, so only the `raw` module is used.
+- name: Install and verify monitoring/diagnostic packages in all containers
+  hosts: containers
+  gather_facts: false
+  vars:
+    monitoring_packages: [htop, curl, net-tools]
+    verify_commands: [htop, curl, netstat]
+
+  tasks:
+    - name: Check which packages are already installed
+      ansible.builtin.raw: "dpkg -s {{ item }} >/dev/null 2>&1 && echo present || echo missing"
+      loop: "{{ monitoring_packages }}"
+      register: pkg_check
+      changed_when: false
+
+    - name: Refresh apt index (only when something is missing)
+      ansible.builtin.raw: apt-get update -qq
+      when: pkg_check.results | map(attribute='stdout') | select('search', 'missing') | list | length > 0
+
+    - name: Install missing packages
+      ansible.builtin.raw: >-
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends {{ item.item }}
+      loop: "{{ pkg_check.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: "'missing' in item.stdout"
+
+    - name: Verify every tool is on PATH
+      ansible.builtin.raw: "command -v {{ item }}"
+      loop: "{{ verify_commands }}"
+      register: verify
+      changed_when: false
+      failed_when: verify.rc != 0
+
+    - name: Report result
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ verify.results | map(attribute='stdout_lines') | flatten | list }}"

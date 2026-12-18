@@ -1,0 +1,7 @@
+vendor/
+storage/
+.phpunit.cache/
+tests/
+.env
+*.db
+.git

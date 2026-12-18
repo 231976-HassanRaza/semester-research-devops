@@ -1,0 +1,78 @@
+# South Punjab Rain Prediction — End-to-End DevOps & Reproducible Research Capstone
+
+> **Student:** Hassan Raza • Roll No. 231976 • BSSE Semester VII (Fall 2026) • Stack: PHP + Angular + Flask ML • GitHub Actions • Docker Compose • AWS EC2 • Ansible • Overleaf (IEEE)
+> **Repository:** `<GITHUB URL>`  **Live URL:** `http://<EC2-PUBLIC-IP>`
+
+## 1. Research Contribution & Dataset
+- **Title:** Reproducible Next-Day Rain Prediction for South Punjab with a PHP–Angular–Flask DevOps Pipeline
+- **Problem:** binary classification — will it rain tomorrow (≥ 1 mm) in one of 10 South Punjab cities, from today's weather, 3 lag days and rolling features. Rain days are ~10 % of days (class imbalance).
+- **Baseline paper:** `<FILL: authors, title, venue, year>`
+- **Approved novel contribution:** South Punjab ERA5 dataset + leakage-free chronological evaluation + one Random Forest pipeline (impute → scale → one-hot city → RF) served through a PHP API, packaged and deployed end to end.
+- **Dataset:** `dataset/model_ready.csv` (21,620 rows × 73 cols, 16 MB), `dataset/raw_daily.csv` (36 raw variables), rebuilt by `dataset/build_dataset.py` from Open-Meteo ERA5 (2020-2025, 10 cities). Data dictionary: [`dataset/DATA_DICTIONARY.md`](dataset/DATA_DICTIONARY.md).
+- **Split:** train 2020-22 (10,670) • validation 2023 (3,650) • test 2024-25 (7,300), no shuffling.
+- **Test metrics:** accuracy 0.908 (always-no-rain baseline 0.900) • precision 0.586 • recall 0.298 • F1 0.395 • **ROC-AUC 0.866**. Full numbers in [`docs/metrics.json`](docs/metrics.json).
+
+## 2. Multi-Technology Architecture
+```mermaid
+flowchart LR
+  U[Browser] -->|HTTP :80| FE[Angular + nginx<br/>rain-frontend]
+  FE -->|/api/*| PHP[PHP 8.3 REST API<br/>rain-php :80 / 8080]
+  U -.->|CORS API calls :8080| PHP
+  PHP -->|POST /predict<br/>Docker network| ML[Flask + scikit-learn<br/>rain-ml :5000]
+  PHP --- DB[(SQLite volume)]
+```
+Angular calls only the PHP API (`/api/register`, `/api/login`, `/api/cities`, `/api/predict`, `/api/predictions`). The PHP tier owns users/sessions (HMAC-signed bearer tokens), the city catalogue, CORS and prediction history, and forwards validated feature vectors to the internal Flask research model. All three containers share the `rain-net` bridge network.
+
+```
+semester-research-devops/
+├── backend-php/   ml-service/   frontend/   dataset/   ansible/   paper/   scripts/   docs/
+├── .github/workflows/{backend-ci,frontend-ci,integration-e2e}.yml
+├── compose.yaml   .env.example   README.md
+```
+
+## 3. Local & Docker Compose Guide
+**Docker Compose (recommended — one command):**
+```bash
+cp .env.example .env            # edit APP_SECRET; set FRONTEND_PORT=4200 if port 80 is busy
+docker compose up -d --build    # builds + starts PHP, ML and frontend together
+docker compose ps
+bash scripts/e2e.sh             # optional: run the end-to-end checks (needs curl + jq)
+bash scripts/tag-images.sh      # adds :latest next to :v1.0.0
+docker compose down
+```
+Open `http://localhost` (or `:4200`) → Register → Log in → *Load sample* → *Run prediction*.
+
+**Without Docker (3 terminals):**
+```bash
+# 1) ML service
+pip install -r ml-service/requirements.txt && cd ml-service && python app.py
+# 2) PHP API (needs PHP 8.3 + Composer)
+cd backend-php && composer install && ML_SERVICE_URL=http://127.0.0.1:5000 php -S 127.0.0.1:8080 -t public public/index.php
+# 3) Frontend
+cd frontend && npm ci && npx ng serve --proxy-config proxy.conf.json
+```
+Tests: `cd backend-php && composer lint && composer stan && vendor/bin/phpunit` • `cd frontend && npm run lint && npm run test:ci` • `python -m pytest ml-service/tests`.
+Rebuild data/model (optional): `python dataset/build_dataset.py` then `python ml-service/train_model.py`.
+
+## 4. Decoupled & Combined CI/CD Evidence
+| Pipeline | File | Trigger | Steps |
+|---|---|---|---|
+| 1 Backend | `backend-ci.yml` | only `backend-php/**` | composer install → `php -l` → PHPStan → PHPUnit → artifacts |
+| 2 Frontend | `frontend-ci.yml` | only `frontend/**` | npm ci → ESLint + tsc → unit tests → production build |
+| 3 Integration | `integration-e2e.yml` | every push/PR | compose up all containers → curl/jq E2E → deploy job `needs: e2e` |
+
+Screenshots (replace with yours): `docs/screenshots/backend-ci.png`, `frontend-ci.png`, `integration-e2e.png`.
+
+## 5. AWS EC2 & Ansible Proof-of-Work
+- **Instance:** `<type e.g. t3.small>`, `<Ubuntu 24.04>`, region `<region>`, Docker Engine + Compose plugin.
+- **Security group inbound:** 22/tcp (My IP only), 80/tcp (0.0.0.0/0), 8080/tcp (0.0.0.0/0).
+- **Live URL:** `http://<EC2-PUBLIC-IP>` → screenshot `docs/screenshots/live-site.png`; Security Group screenshot `docs/screenshots/security-group.png`.
+- **Ansible:** `cd ansible && ansible-galaxy collection install -r requirements.yml && ansible-playbook install_monitoring.yml` — paste the terminal output (first run `changed`, second run `changed=0`) in `docs/ansible-output.txt`.
+
+## 6. Research Manuscript & Citation
+- Compiled PDF: [`paper/Journal_Manuscript.pdf`](paper/Journal_Manuscript.pdf) • LaTeX source: [`paper/main.tex`](paper/main.tex) + `body.tex` + `refs.bib`.
+- Target journal/format: `<IEEE (IEEEtran) — fill exact journal/conference>`.
+- Citation: `<Your Name>, "Reproducible Next-Day Rain Prediction for South Punjab with a PHP–Angular–Flask DevOps Pipeline," <venue>, 2026.`
+
+## Limitations
+Teaching prototype, not an official forecast. ERA5 is modelled reanalysis (~25 km grid), not rain-gauge data; recall on rain days is low at the 0.5 threshold. The ML tier uses Flask's built-in server.

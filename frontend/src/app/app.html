@@ -1,0 +1,98 @@
+<main class="shell">
+  <header>
+    <h1>Rain Tomorrow — South Punjab</h1>
+    <p>Teaching prototype • Random Forest trained on ERA5 daily weather (2020–2025) • PHP API + Flask ML</p>
+  </header>
+
+  <section class="auth">
+    @if (svc.token()) {
+      <p>Logged in as <strong>{{ svc.email() }}</strong>
+        <button type="button" class="secondary" (click)="logout()">Log out</button></p>
+    } @else {
+      <h2>Account</h2>
+      <div class="toolbar">
+        <label>Email <input type="email" name="authEmail" [(ngModel)]="authEmail" /></label>
+        <label>Password (min 8) <input type="password" name="authPassword" [(ngModel)]="authPassword" /></label>
+        <button type="button" id="login-btn" (click)="login()">Log in</button>
+        <button type="button" class="secondary" id="register-btn" (click)="register()">Register</button>
+      </div>
+    }
+    @if (authMessage()) { <p class="notice">{{ authMessage() }}</p> }
+  </section>
+
+  @if (catalog(); as c) {
+    <section class="catalog">
+      <h2>City catalog (from PHP API)</h2>
+      <p class="small">Model: {{ c.model.algorithm }} — test ROC-AUC {{ c.model.test_roc_auc.toFixed(3) }}</p>
+      <table>
+        <thead><tr><th>City</th><th>Test rows</th><th>Rain-day rate</th><th>ROC-AUC</th></tr></thead>
+        <tbody>
+          @for (city of c.cities; track city.id) {
+            <tr><td>{{ city.name }}</td><td>{{ city.test_rows }}</td>
+              <td>{{ percent(city.rain_day_rate) }}</td><td>{{ city.test_roc_auc.toFixed(3) }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <form (ngSubmit)="submit()">
+    <h2>Model input features ({{ fields.length }})</h2>
+    <div class="toolbar">
+      <label class="sample-picker">Load sample
+        <select #pick (change)="pick.value !== '' && loadSample(+pick.value)">
+          <option value="">Select a city sample</option>
+          @for (s of samples; track s.title; let i = $index) {
+            <option [value]="i">{{ s.title }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="secondary" (click)="clearForm(); pick.value = ''">Clear</button>
+    </div>
+
+    @for (g of groups; track g.name) {
+      <fieldset>
+        <legend>{{ g.name }}</legend>
+        <div class="grid">
+          @for (field of g.fields; track field.name) {
+            <label>{{ field.label }}
+              @if (field.kind === 'number') {
+                <input type="number" step="any" [name]="field.name"
+                  [min]="field.min ?? null" [max]="field.max ?? null"
+                  [(ngModel)]="values[field.name]" [required]="field.required" />
+              } @else {
+                <select [name]="field.name" [(ngModel)]="values[field.name]"
+                  [required]="field.required">
+                  <option [ngValue]="null">Select a value</option>
+                  @for (option of field.options ?? []; track option) {
+                    <option [ngValue]="option">{{ option }}</option>
+                  }
+                </select>
+              }
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+
+    <button type="submit" [disabled]="loading() || !svc.token()">
+      {{ loading() ? 'Predicting…' : 'Run prediction' }}
+    </button>
+  </form>
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+  @if (result(); as r) {
+    <section class="result">
+      <h2>Prediction result</h2>
+      <p class="big"><strong>{{ r.label ?? r.prediction }}</strong></p>
+      @if (r.rain_probability != null) {
+        <p>Probability of rain tomorrow (≥ 1 mm): <strong>{{ percent(r.rain_probability) }}</strong></p>
+      }
+      @if (r.probabilities) {
+        <p>Class probabilities [No rain, Rain]: {{ r.probabilities.join(', ') }}</p>
+      }
+      <p class="small">{{ r.disclaimer }}</p>
+    </section>
+  }
+</main>
