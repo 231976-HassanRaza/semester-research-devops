@@ -61,7 +61,20 @@ Rebuild data/model (optional): `python dataset/build_dataset.py` then `python ml
 | 2 Frontend | `frontend-ci.yml` | only `frontend/**` | npm ci → ESLint + tsc → unit tests → production build |
 | 3 Integration | `integration-e2e.yml` | every push/PR | compose up all containers → curl/jq E2E → deploy job `needs: e2e` |
 
-Screenshots (replace with yours): `docs/screenshots/backend-ci.png`, `frontend-ci.png`, `integration-e2e.png`.
+**Pipeline 1: Backend CI (green)**
+
+![Backend CI](docs/screenshots/backend-ci.png)
+
+**Pipeline 2: Frontend CI (green)**
+
+![Frontend CI](docs/screenshots/frontend-ci.png)
+
+**Pipeline 3: Integration E2E (green, all 11 checks passed)**
+
+![Integration E2E](docs/screenshots/integration-e2e.png)
+
+
+
 
 ## 5. AWS EC2 & Ansible Proof-of-Work
 - **Instance:** t3.small (2 vCPU, 2 GiB RAM), Ubuntu Server 24.04 LTS, 20 GB gp3, region ap-southeast-2 (Sydney), Docker Engine + Compose plugin.
