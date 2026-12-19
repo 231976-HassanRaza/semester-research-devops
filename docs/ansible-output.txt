@@ -1,0 +1,24 @@
+# Ansible run on the EC2 host (ubuntu@ip-172-31-32-128), ansible-core 2.16.3, community.docker connection
+# Command: cd ~/semester-research-devops/ansible && ansible-playbook install_monitoring.yml
+
+=== RUN 1 (packages installed) ===
+TASK [Check which packages are already installed]  ok (htop, curl, net-tools) on rain-ml, rain-php, rain-frontend
+TASK [Refresh apt index (only when something is missing)]  changed: rain-php, rain-ml, rain-frontend
+TASK [Install missing packages]  changed: htop + net-tools (all three); curl installed in rain-ml (already present in the php and nginx images -> skipping)
+TASK [Verify every tool is on PATH]  ok: /usr/bin/htop /usr/bin/curl /usr/bin/netstat on all three containers
+
+PLAY RECAP
+rain-frontend : ok=5  changed=2  unreachable=0  failed=0  skipped=0  rescued=0  ignored=0
+rain-ml       : ok=5  changed=2  unreachable=0  failed=0  skipped=0  rescued=0  ignored=0
+rain-php      : ok=5  changed=2  unreachable=0  failed=0  skipped=0  rescued=0  ignored=0
+
+=== RUN 2 (idempotency check) ===
+TASK [Check which packages are already installed]  ok (all present)
+TASK [Refresh apt index]  skipping (nothing missing)
+TASK [Install missing packages]  skipping (all items)
+TASK [Verify every tool is on PATH]  ok on all three containers
+
+PLAY RECAP
+rain-frontend : ok=3  changed=0  unreachable=0  failed=0  skipped=2  rescued=0  ignored=0
+rain-ml       : ok=3  changed=0  unreachable=0  failed=0  skipped=2  rescued=0  ignored=0
+rain-php      : ok=3  changed=0  unreachable=0  failed=0  skipped=2  rescued=0  ignored=0

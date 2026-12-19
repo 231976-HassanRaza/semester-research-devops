@@ -1,12 +1,12 @@
 # South Punjab Rain Prediction — End-to-End DevOps & Reproducible Research Capstone
 
 > **Student:** Hassan Raza • Roll No. 231976 • BSSE Semester VII (Fall 2026) • Stack: PHP + Angular + Flask ML • GitHub Actions • Docker Compose • AWS EC2 • Ansible • Overleaf (IEEE)
-> **Repository:** `<GITHUB URL>`  **Live URL:** `http://<EC2-PUBLIC-IP>`
+> **Repository:** https://github.com/231976-HassanRaza/semester-research-devops  **Live URL:** http://3.107.88.10
 
 ## 1. Research Contribution & Dataset
 - **Title:** Reproducible Next-Day Rain Prediction for South Punjab with a PHP–Angular–Flask DevOps Pipeline
 - **Problem:** binary classification — will it rain tomorrow (≥ 1 mm) in one of 10 South Punjab cities, from today's weather, 3 lag days and rolling features. Rain days are ~10 % of days (class imbalance).
-- **Baseline paper:** `<FILL: authors, title, venue, year>`
+- **Baseline paper:** H. Farman, M. A. Hussain, S. Shaikh, S. Hassan and S. R. Hassan, "Dual framework for rainfall prediction: a multi-seed machine and deep learning evaluation across Pakistan's climatic regimes," *Scientific Reports*, vol. 16, art. 20031, 2026, doi:10.1038/s41598-026-50979-0.
 - **Approved novel contribution:** South Punjab ERA5 dataset + leakage-free chronological evaluation + one Random Forest pipeline (impute → scale → one-hot city → RF) served through a PHP API, packaged and deployed end to end.
 - **Dataset:** `dataset/model_ready.csv` (21,620 rows × 73 cols, 16 MB), `dataset/raw_daily.csv` (36 raw variables), rebuilt by `dataset/build_dataset.py` from Open-Meteo ERA5 (2020-2025, 10 cities). Data dictionary: [`dataset/DATA_DICTIONARY.md`](dataset/DATA_DICTIONARY.md).
 - **Split:** train 2020-22 (10,670) • validation 2023 (3,650) • test 2024-25 (7,300), no shuffling.
@@ -64,15 +64,15 @@ Rebuild data/model (optional): `python dataset/build_dataset.py` then `python ml
 Screenshots (replace with yours): `docs/screenshots/backend-ci.png`, `frontend-ci.png`, `integration-e2e.png`.
 
 ## 5. AWS EC2 & Ansible Proof-of-Work
-- **Instance:** `<type e.g. t3.small>`, `<Ubuntu 24.04>`, region `<region>`, Docker Engine + Compose plugin.
+- **Instance:** t3.small (2 vCPU, 2 GiB RAM), Ubuntu Server 24.04 LTS, 20 GB gp3, region ap-southeast-2 (Sydney), Docker Engine + Compose plugin.
 - **Security group inbound:** 22/tcp (My IP only), 80/tcp (0.0.0.0/0), 8080/tcp (0.0.0.0/0).
-- **Live URL:** `http://<EC2-PUBLIC-IP>` → screenshot `docs/screenshots/live-site.png`; Security Group screenshot `docs/screenshots/security-group.png`.
-- **Ansible:** `cd ansible && ansible-galaxy collection install -r requirements.yml && ansible-playbook install_monitoring.yml` — paste the terminal output (first run `changed`, second run `changed=0`) in `docs/ansible-output.txt`.
+- **Live URL:** http://3.107.88.10 → screenshot `docs/screenshots/live-site.png`; Security Group screenshot `docs/screenshots/security-group.png`.
+- **Ansible:** `cd ansible && ansible-galaxy collection install -r requirements.yml && ansible-playbook install_monitoring.yml` — output of both runs is in [`docs/ansible-output.txt`](docs/ansible-output.txt): run 1 `changed=2` per container, run 2 `changed=0` (idempotent).
 
 ## 6. Research Manuscript & Citation
 - Compiled PDF: [`paper/Journal_Manuscript.pdf`](paper/Journal_Manuscript.pdf) • LaTeX source: [`paper/main.tex`](paper/main.tex) + `body.tex` + `refs.bib`.
-- Target journal/format: `<IEEE (IEEEtran) — fill exact journal/conference>`.
-- Citation: `<Your Name>, "Reproducible Next-Day Rain Prediction for South Punjab with a PHP–Angular–Flask DevOps Pipeline," <venue>, 2026.`
+- Target journal/format: IEEE (IEEEtran template).
+- Citation: Hassan Raza (Air University Islamabad), "Reproducible Next-Day Rain Prediction for South Punjab with a PHP–Angular–Flask DevOps Pipeline," manuscript, 2026.
 
 ## Limitations
 Teaching prototype, not an official forecast. ERA5 is modelled reanalysis (~25 km grid), not rain-gauge data; recall on rain days is low at the 0.5 threshold. The ML tier uses Flask's built-in server.
