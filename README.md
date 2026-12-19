@@ -63,25 +63,52 @@ Rebuild data/model (optional): `python dataset/build_dataset.py` then `python ml
 
 **Pipeline 1: Backend CI (green)**
 
-![Backend CI](<img width="643" height="157" alt="image" src="https://github.com/user-attachments/assets/6fc71f92-4b68-4092-b250-b32dcd749721" />
-)
+<img width="643" height="157" alt="image" src="https://github.com/user-attachments/assets/f6ab6c49-996d-4631-8dcc-eb98942f93c9" />
+
 
 **Pipeline 2: Frontend CI (green)**
 
-![Frontend CI](docs/screenshots/frontend-ci.png)
+<img width="643" height="136" alt="image" src="https://github.com/user-attachments/assets/3060d292-8a9e-45a2-8a38-634957500101" />
+
 
 **Pipeline 3: Integration E2E (green, all 11 checks passed)**
 
-![Integration E2E](docs/screenshots/integration-e2e.png)
+<img width="643" height="332" alt="image" src="https://github.com/user-attachments/assets/4d69d6dd-bf5b-4835-9048-320497084b1b" />
+
 
 
 
 
 ## 5. AWS EC2 & Ansible Proof-of-Work
-- **Instance:** t3.small (2 vCPU, 2 GiB RAM), Ubuntu Server 24.04 LTS, 20 GB gp3, region ap-southeast-2 (Sydney), Docker Engine + Compose plugin.
+- **Instance:** t3.small (2 vCPU, 2 GiB RAM), Ubuntu Server 24.04 LTS, 8 GB root volume, region ap-southeast-2 (Sydney), Docker Engine + Compose plugin.
 - **Security group inbound:** 22/tcp (My IP only), 80/tcp (0.0.0.0/0), 8080/tcp (0.0.0.0/0).
-- **Live URL:** http://3.107.88.10 → screenshot `docs/screenshots/live-site.png`; Security Group screenshot `docs/screenshots/security-group.png`.
-- **Ansible:** `cd ansible && ansible-galaxy collection install -r requirements.yml && ansible-playbook install_monitoring.yml` — output of both runs is in [`docs/ansible-output.txt`](docs/ansible-output.txt): run 1 `changed=2` per container, run 2 `changed=0` (idempotent).
+- **Live URL:** http://3.107.88.10 (PHP API health: http://3.107.88.10:8080/api/health)
+- **Ansible:** `cd ansible && ansible-galaxy collection install -r requirements.yml && ansible-playbook install_monitoring.yml`. The full raw output of both runs is in [`docs/ansible-output.txt`](docs/ansible-output.txt): run 1 `changed=2` per container, run 2 `changed=0` (idempotent).
+
+**EC2 instance**
+
+<img width="643" height="323" alt="image" src="https://github.com/user-attachments/assets/49f377dc-8cb1-4c20-b686-e198561f0233" />
+
+
+**Security Group inbound rules**
+
+<img width="643" height="325" alt="image" src="https://github.com/user-attachments/assets/ad762555-3034-4048-ab8a-ed72a5f1937f" />
+
+
+**Live public URL**
+
+<img width="3837" height="2097" alt="image" src="https://github.com/user-attachments/assets/869ec2b0-e090-4a7d-8c71-d56fc3de2927" />
+
+
+**Ansible run 1 (packages installed)**
+
+<img width="643" height="616" alt="image" src="https://github.com/user-attachments/assets/b9eb7a4f-4229-4e1d-86d1-9041140e75c3" />
+
+
+**Ansible run 2 (idempotent, changed=0)**
+
+<img width="643" height="656" alt="image" src="https://github.com/user-attachments/assets/754b9543-c2ea-4147-aa01-596761a265d8" />
+
 
 ## 6. Research Manuscript & Citation
 - Compiled PDF: [`paper/Journal_Manuscript.pdf`](paper/Journal_Manuscript.pdf) • LaTeX source: [`paper/main.tex`](paper/main.tex) + `body.tex` + `refs.bib`.
