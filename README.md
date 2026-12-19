@@ -63,7 +63,8 @@ Rebuild data/model (optional): `python dataset/build_dataset.py` then `python ml
 
 **Pipeline 1: Backend CI (green)**
 
-![Backend CI](docs/screenshots/backend-ci.png)
+![Backend CI](<img width="643" height="157" alt="image" src="https://github.com/user-attachments/assets/6fc71f92-4b68-4092-b250-b32dcd749721" />
+)
 
 **Pipeline 2: Frontend CI (green)**
 
